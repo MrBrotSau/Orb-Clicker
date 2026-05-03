@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monster Orb Imperium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-display:'Orbitron',sans-serif;--font-body:'Nunito',sans-serif;
+  --text-xs:clamp(.75rem,.7rem + .25vw,.875rem);--text-sm:clamp(.875rem,.8rem + .35vw,1rem);
+  --text-base:clamp(1rem,.95rem + .25vw,1.125rem);--text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+  --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);--text-2xl:clamp(2rem,1.2rem + 2.5vw,3.5rem);
+  --sp1:.25rem;--sp2:.5rem;--sp3:.75rem;--sp4:1rem;--sp6:1.5rem;--sp8:2rem;
+  --r-sm:.375rem;--r-md:.5rem;--r-lg:.75rem;--r-xl:1rem;--r-full:9999px;
+  --tr:180ms cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);color:#f0f4ff;overflow-x:hidden;
+  background:radial-gradient(ellipse 80% 50% at 10% 0%,rgba(94,181,255,.09),transparent 55%),
+             radial-gradient(ellipse 60% 50% at 90% 100%,rgba(255,80,80,.08),transparent 55%),#070d18;}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.game{max-width:1280px;margin-inline:auto;padding:var(--sp4);display:grid;
+  grid-template-columns:1fr 340px 340px;grid-template-rows:auto 1fr;gap:var(--sp4);min-height:100dvh;}
+@media(max-width:980px){.game{grid-template-columns:1fr 1fr}.arena{grid-column:1/-1}}
+@media(max-width:580px){.game{grid-template-columns:1fr}}
+.card{background:rgba(12,22,38,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.09);border-radius:var(--r-xl);box-shadow:0 12px 40px rgba(0,0,0,.32)}
+/* TOPBAR */
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:var(--sp4) var(--sp6)}
+.brand{display:flex;align-items:center;gap:var(--sp3)}
+.brand-orb{width:44px;height:44px;flex-shrink:0;animation:orb-float 3s ease-in-out infinite}
+@keyframes orb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.brand-title{font-family:var(--font-display);font-size:var(--text-lg);font-weight:900;background:linear-gradient(90deg,#70c8ff,#ff7d7d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.header-stats{display:flex;gap:var(--sp6)}
+.hstat .label{display:block;font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.07em;color:#7a90b0}
+.hstat .value{display:block;font-family:var(--font-display);font-size:var(--text-lg);color:#ffd166}
+/* ARENA */
+.arena{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp6);padding:var(--sp8) var(--sp4);position:relative;overflow:hidden}
+.arena::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(80,150,255,.04),transparent);pointer-events:none}
+.orb-counter{text-align:center}
+.orb-counter .main{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:900;line-height:1}
+.orb-counter .sub{margin-top:var(--sp2);color:#7a90b0;font-size:var(--text-sm)}
+.orb-btn{width:clamp(160px,24vw,220px);height:clamp(160px,24vw,220px);border-radius:50%;padding:0;
+  border:6px solid rgba(255,255,255,.12);
+  box-shadow:0 0 0 4px rgba(100,180,255,.08),0 0 40px rgba(100,180,255,.15),0 20px 60px rgba(0,0,0,.4);
+  transition:transform .08s ease,box-shadow .12s ease;will-change:transform;}
+.orb-btn:hover{transform:scale(1.04);box-shadow:0 0 0 6px rgba(100,180,255,.14),0 0 55px rgba(100,180,255,.22),0 20px 60px rgba(0,0,0,.4)}
+.orb-btn:active{transform:scale(.92)}
+.orb-btn svg{width:100%;height:100%;border-radius:50%}
+.ball-badge-wrap{display:flex;flex-direction:column;align-items:center;gap:var(--sp3)}
+.ball-label{font-family:var(--font-display);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:#7a90b0}
+.rate-bar{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:var(--r-full);padding:var(--sp3) var(--sp6);text-align:center;font-size:var(--text-sm)}
+.rate-bar strong{font-family:var(--font-display);color:#70c8ff}
+.rate-bar small{display:block;color:#7a90b0;margin-top:2px;font-size:var(--text-xs)}
+.progress-row{width:min(440px,100%);display:flex;align-items:center;gap:var(--sp3);font-size:var(--text-xs);color:#7a90b0}
+.progress-row .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.progress-row .fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#70c8ff,#ff7d7d);transition:width .35s ease}
+/* PANELS */
+.panel{display:flex;flex-direction:column;overflow:hidden}
+.panel h2{margin:0;padding:var(--sp4) var(--sp6);font-family:var(--font-display);font-size:var(--text-sm);text-transform:uppercase;letter-spacing:.08em;color:#70c8ff;border-bottom:1px solid rgba(255,255,255,.08)}
+.panel-list{flex:1;overflow-y:auto;padding:var(--sp3);display:flex;flex-direction:column;gap:var(--sp2);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent}
+/* UPGRADE CARD */
+.upg-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-lg);overflow:hidden;transition:border-color var(--tr)}
+.upg-card:hover{border-color:rgba(112,200,255,.35)}
+/* main row */
+.upg-main{display:flex;align-items:center;gap:var(--sp3);padding:var(--sp3) var(--sp4);cursor:pointer;transition:background var(--tr)}
+.upg-main:hover{background:rgba(112,200,255,.05)}
+.upg-main:active{transform:scale(.99)}
+.upg-main.cant-afford{opacity:.55}
+.uicon{font-size:1.9rem;line-height:1;min-width:40px;text-align:center}
+.uinfo{flex:1;min-width:0}
+.uname{font-weight:800;font-size:var(--text-sm)}
+.udesc{font-size:var(--text-xs);color:#7a90b0;margin-top:2px}
+.uright{text-align:right;min-width:58px}
+.ucost{font-family:var(--font-display);font-size:var(--text-xs);color:#ffd166}
+.ucost.ok{color:#5ae18c}
+.ucount{font-family:var(--font-display);font-size:var(--text-xs);color:#7a90b0}
+/* mastery row – shown below main row when next milestone is near/unlocked */
+.mastery-row{padding:var(--sp2) var(--sp4) var(--sp3);border-top:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:var(--sp1)}
+.mastery-tiers{display:flex;gap:var(--sp2);flex-wrap:wrap}
+.mt{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--r-full);font-size:.68rem;font-weight:800;font-family:var(--font-display);border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#7a90b0;transition:all .25s}
+.mt.active{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.6);color:#ffd166}
+.mt.locked-next{background:rgba(112,200,255,.08);border-color:rgba(112,200,255,.35);color:#70c8ff}
+.mastery-progress{display:flex;align-items:center;gap:var(--sp2);font-size:var(--text-xs);color:#7a90b0}
+.mastery-bar{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.mastery-bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#70c8ff,#ffd166);transition:width .4s ease}
+/* ACH */
+.ach{display:flex;align-items:center;gap:var(--sp3);padding:var(--sp3) var(--sp4);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-lg);transition:all var(--tr)}
+.ach.unlocked{border-color:rgba(255,209,102,.6);background:linear-gradient(90deg,rgba(255,209,102,.09),rgba(255,255,255,.03))}
+.ach.locked{opacity:.35}
+.ach .aicon{font-size:1.7rem;line-height:1;min-width:36px;text-align:center}
+.ach .aname{font-weight:800;font-size:var(--text-sm)}
+.ach .adesc{font-size:var(--text-xs);color:#7a90b0;margin-top:2px}
+/* FLOATS */
+.float-num{position:fixed;pointer-events:none;z-index:9999;font-family:var(--font-display);font-weight:800;font-size:1.05rem;color:#ffd166;text-shadow:0 0 10px rgba(255,209,102,.5);animation:rise 1s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-80px) scale(.72)}}
+/* TOASTS */
+.toast-wrap{position:fixed;top:24px;right:24px;z-index:10000;pointer-events:none;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 18px;border-radius:999px;background:#0d1e34;border:1px solid rgba(112,200,255,.4);font-weight:800;color:#eaf5ff;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:tin .35s cubic-bezier(.16,1,.3,1) both,tout .3s ease 2.6s both}
+.toast.gold{border-color:rgba(255,209,102,.6);background:#1a1200}
+.toast.master{border-color:rgba(80,255,160,.7);background:#041510}
+.toast.ball-up{border-color:rgba(80,255,160,.7);background:#071a12;font-size:var(--text-base)}
+@keyframes tin{from{opacity:0;transform:translateX(24px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(20px)}}
+/* SPARK */
+.spark{position:fixed;font-size:2.2rem;z-index:8000;user-select:none;filter:drop-shadow(0 0 14px rgba(255,220,60,.7));animation:sparkp 1.5s ease-in-out infinite;cursor:pointer}
+@keyframes sparkp{0%,100%{transform:scale(1) rotate(-5deg)}50%{transform:scale(1.15) rotate(5deg)}}
+/* BALL UPGRADE POPUP */
+.overlay{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);animation:fadein .3s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.popup-card{background:#0b1a2e;border:1px solid rgba(80,255,160,.4);border-radius:var(--r-xl);padding:var(--sp8);max-width:440px;width:90%;text-align:center;box-shadow:0 0 60px rgba(80,255,160,.2),0 24px 60px rgba(0,0,0,.5);animation:popin .4s cubic-bezier(.16,1,.3,1) both}
+@keyframes popin{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.popup-card h3{font-family:var(--font-display);font-size:var(--text-xl);font-weight:900;background:linear-gradient(90deg,#50ffa0,#70c8ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:var(--sp3)}
+.ball-compare{display:flex;align-items:center;justify-content:center;gap:var(--sp6);margin:var(--sp6) 0}
+.ball-compare svg{width:80px;height:80px;border-radius:50%;border:4px solid rgba(255,255,255,.12)}
+.ball-compare .arrow{font-size:2rem;color:#50ffa0}
+.popup-desc{color:#b0c8e0;font-size:var(--text-sm);margin-bottom:var(--sp6)}
+.popup-card .ok-btn{font-family:var(--font-display);font-weight:700;padding:var(--sp3) var(--sp8);background:linear-gradient(90deg,#50ffa0,#70c8ff);color:#040d18;border-radius:var(--r-full);font-size:var(--text-sm);transition:transform .12s,box-shadow .12s}
+.popup-card .ok-btn:hover{transform:scale(1.04);box-shadow:0 0 20px rgba(80,255,160,.35)}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#070d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Monster Orb">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+}
+</script>
+
+</head>
+<body>
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="game">
+  <header class="card topbar">
+    <div class="brand">
+      <svg class="brand-orb" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="21" fill="#ff5c5c" stroke="#0d1b2e" stroke-width="2"/>
+        <rect x="1" y="20" width="42" height="5" fill="#0d1b2e"/>
+        <circle cx="22" cy="22" r="8" fill="#f0f4ff" stroke="#0d1b2e" stroke-width="3.5"/>
+        <circle cx="15" cy="12" r="3" fill="rgba(255,255,255,.18)"/>
+      </svg>
+      <div class="brand-title">Monster Orb Imperium</div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat"><span class="label">Gesamt</span><span class="value" id="totalVal">0</span></div>
+      <div class="hstat"><span class="label">Orbs/s</span><span class="value" id="bpsTop">0</span></div>
+    </div>
+  </header>
+
+  <main class="card arena">
+    <div class="orb-counter">
+      <div class="main" id="ballsVal">0</div>
+      <div class="sub">Monster-Orbs</div>
+    </div>
+    <div class="ball-badge-wrap">
+      <div class="ball-label" id="ballName">Basisball</div>
+      <button class="orb-btn" id="orbBtn" aria-label="Orb klicken">
+        <svg id="orbSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="98" fill="#e84343"/>
+          <rect x="2" y="88" width="196" height="24" fill="#1a1a2e"/>
+          <circle cx="100" cy="100" r="98" fill="none" stroke="#1a1a2e" stroke-width="4"/>
+          <circle cx="100" cy="100" r="22" fill="#f0f4ff" stroke="#1a1a2e" stroke-width="7"/>
+          <circle cx="68" cy="55" r="10" fill="rgba(255,255,255,.17)"/>
+        </svg>
+      </button>
+    </div>
+    <div class="rate-bar">
+      <strong id="bpsMain">0</strong> Orbs/Sekunde
+      <small id="clickPwr">+1 pro Klick</small>
+    </div>
+    <div class="progress-row">
+      <span id="goalLbl">Ziel:</span>
+      <div class="bar"><span class="fill" id="goalFill"></span></div>
+      <span id="goalVal">100</span>
+    </div>
+  </main>
+
+  <section class="card panel"><h2>⬆️ Upgrades</h2><div class="panel-list" id="upgradeList"></div></section>
+  <section class="card panel"><h2>🏆 Errungenschaften</h2><div class="panel-list" id="achievementList"></div></section>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// BALL TIERS
+// ════════════════════════════════════════════════════════
+const BALL_TIERS=[
+{name:'Basisball',at:0,mult:1,clickMult:1,
+svg:`<circle cx="100" cy="100" r="98" fill="#e84343"/><rect x="2" y="88" width="196" height="24" fill="#1a1a2e"/><circle cx="100" cy="100" r="98" fill="none" stroke="#1a1a2e" stroke-width="4"/><circle cx="100" cy="100" r="22" fill="#f0f4ff" stroke="#1a1a2e" stroke-width="7"/><circle cx="68" cy="55" r="10" fill="rgba(255,255,255,.17)"/>`,
+desc:'Der klassische rote Fangball.'},
+{name:'Superball',at:10000,mult:1.5,clickMult:2,
+svg:`<circle cx="100" cy="100" r="98" fill="#3a3aee"/><rect x="2" y="88" width="196" height="24" fill="#1a1a2e"/><circle cx="100" cy="100" r="98" fill="none" stroke="#1a1a2e" stroke-width="4"/><circle cx="100" cy="100" r="22" fill="#c8d8ff" stroke="#1a1a2e" stroke-width="7"/><circle cx="68" cy="55" r="10" fill="rgba(200,220,255,.22)"/>`,
+desc:'Blauer Hochleistungsball – doppelte Klickkraft!'},
+{name:'Hyperball',at:100000,mult:3,clickMult:5,
+svg:`<circle cx="100" cy="100" r="98" fill="#c800c8"/><rect x="2" y="88" width="196" height="24" fill="#1a1a2e"/><circle cx="100" cy="100" r="98" fill="none" stroke="#1a1a2e" stroke-width="4"/><circle cx="100" cy="100" r="22" fill="#f7d0ff" stroke="#1a1a2e" stroke-width="7"/><circle cx="68" cy="55" r="10" fill="rgba(255,200,255,.22)"/><circle cx="125" cy="65" r="6" fill="rgba(255,180,255,.18)"/>`,
+desc:'Violetter Hyperball – dreifache Produktion!'},
+{name:'Meisterball',at:1000000,mult:8,clickMult:12,
+svg:`<defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0%" stop-color="#9966ff"/><stop offset="100%" stop-color="#330066"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#mg)"/><rect x="2" y="88" width="196" height="24" fill="#1a1a2e"/><circle cx="100" cy="100" r="98" fill="none" stroke="#1a1a2e" stroke-width="4"/><circle cx="100" cy="100" r="22" fill="#f5f0ff" stroke="#1a1a2e" stroke-width="7"/><text x="100" y="105" text-anchor="middle" font-size="18" fill="#6633cc" font-weight="bold">M</text><circle cx="65" cy="52" r="11" fill="rgba(255,255,255,.18)"/>`,
+desc:'Legendärer Meisterball – 8× Produktion!'},
+{name:'Legendenball',at:10000000,mult:20,clickMult:30,
+svg:`<defs><radialGradient id="lg" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffd700"/><stop offset="100%" stop-color="#b06000"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#lg)"/><rect x="2" y="88" width="196" height="24" fill="#1a1a2e"/><circle cx="100" cy="100" r="98" fill="none" stroke="#1a1a2e" stroke-width="4"/><circle cx="100" cy="100" r="22" fill="#fffbe0" stroke="#1a1a2e" stroke-width="7"/><text x="100" y="107" text-anchor="middle" font-size="22" fill="#b06000" font-weight="bold">★</text><circle cx="63" cy="50" r="12" fill="rgba(255,255,255,.22)"/>`,
+desc:'Der goldene Legendenball – 20× Produktion!'}
+];
+
+// ════════════════════════════════════════════════════════
+// MASTERY TIERS  – bei 10/100/1000/10000 Stück
+// bonus: addierter multiplikativer Prozentsatz (+0.1 → 10% mehr, +1 → 100% mehr, ...)
+// ════════════════════════════════════════════════════════
+const MASTERY_TIERS=[
+{count:10,   bonus:0.10, label:'×10',   desc:'+10% Orbs/s'},
+{count:100,  bonus:1.00, label:'×100',  desc:'+100% Orbs/s'},
+{count:1000, bonus:5.00, label:'×1K',   desc:'+500% Orbs/s'},
+{count:10000,bonus:20.0, label:'×10K',  desc:'+2000% Orbs/s'},
+];
+
+// ════════════════════════════════════════════════════════
+// UPGRADES CONFIG  (nur Produktions-Upgrades haben Meisterung)
+// ════════════════════════════════════════════════════════
+const UPGRADES=[
+{id:'helper',name:'Orb-Assistent',   icon:'🧢',desc:'Junger Trainer sammelt Orbs',          baseCost:15,    baseBps:.1},
+{id:'buddy', name:'Flinkmonster',    icon:'🦎',desc:'Kleines Begleitermonster bringt Orbs',  baseCost:100,   baseBps:.5},
+{id:'cabin', name:'Ranger-Hütte',   icon:'🏕️',desc:'Waldposten produziert Orbs',           baseCost:500,   baseBps:4},
+{id:'caver', name:'Höhlen-Buddler', icon:'🪨',desc:'Monster baut in Höhlen ab',             baseCost:2000,  baseBps:10},
+{id:'forge', name:'Orb-Schmiede',   icon:'⚙️',desc:'Werkstatt fertigt Spezial-Orbs',       baseCost:8000,  baseBps:40},
+{id:'lab',   name:'Forscher-Labor', icon:'🔬',desc:'Wissenschaft steigert Produktion',      baseCost:30000, baseBps:100},
+{id:'gate',  name:'Dimensions-Tor', icon:'🌌',desc:'Orbs aus fremden Dimensionen',          baseCost:100000,baseBps:400},
+{id:'click1',name:'Wurftraining',   icon:'🥎',desc:'+1 Klickkraft',  baseCost:50,  clickBoost:1, type:'click'},
+{id:'click2',name:'Meistergriff',   icon:'✨',desc:'+5 Klickkraft',  baseCost:500, clickBoost:5, type:'click'},
+{id:'click3',name:'Turbo-Handschuh',icon:'🧤',desc:'+20 Klickkraft', baseCost:5000,clickBoost:20,type:'click'},
+];
+
+// ════════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ════════════════════════════════════════════════════════
+const ACHIEVEMENTS=[
+{id:'a1', name:'Erster Orb',     icon:'🌟',desc:'Erzeuge deinen ersten Orb',            check:()=>S.total>=1},
+{id:'a2', name:'Starter-Pack',   icon:'🎒',desc:'100 Orbs insgesamt',                   check:()=>S.total>=100},
+{id:'a3', name:'Arena-Bereit',   icon:'🏟️',desc:'1.000 Orbs insgesamt',                check:()=>S.total>=1000},
+{id:'a4', name:'Superball!',     icon:'💙',desc:'10.000 Orbs – Ball entwickelt sich!',  check:()=>S.total>=10000},
+{id:'a5', name:'Hyperball!',     icon:'💜',desc:'100.000 Orbs – Nächste Stufe!',        check:()=>S.total>=100000},
+{id:'a6', name:'Meisterball!',   icon:'💎',desc:'1.000.000 Orbs – Legendenstatus!',     check:()=>S.total>=1000000},
+{id:'a7', name:'Flinkmonster',   icon:'🦎',desc:'Kaufe dein erstes Flinkmonster',       check:()=>own('buddy')>=1},
+{id:'a8', name:'Höhlenmeister',  icon:'🪨',desc:'Kaufe einen Höhlen-Buddler',           check:()=>own('caver')>=1},
+{id:'a9', name:'100 Orbs/s',     icon:'⚡',desc:'Erreiche 100 Orbs pro Sekunde',        check:()=>S.bps>=100},
+{id:'a10',name:'Wurfprofi',      icon:'🎯',desc:'100 Klicks',                           check:()=>S.clicks>=100},
+{id:'a11',name:'Sternenfang',    icon:'💫',desc:'Fange einen Funken-Orb',              check:()=>S.sparkCaught>=1},
+{id:'a12',name:'Meister ×10',    icon:'🔶',desc:'Erste Meisterungsstufe freigeschaltet',check:()=>S.masteries>0},
+{id:'a13',name:'Legenden-Status',icon:'🏆',desc:'10.000.000 Orbs insgesamt',            check:()=>S.total>=10000000},
+];
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+const S={balls:0,total:0,bps:0,clickPower:1,upgrades:{},masteryUnlocked:{},ach:new Set(),clicks:0,sparkCaught:0,lastSpark:0,ballTier:0,masteries:0};
+const MILESTONES=[100,500,1000,5000,10000,50000,100000,500000,1e6,5e6,1e7,1e8];
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+function own(id){return S.upgrades[id]||0}
+function fmt(n){if(n>=1e12)return(n/1e12).toFixed(2)+'B';if(n>=1e9)return(n/1e9).toFixed(2)+'Mrd';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return Math.floor(n).toString()}
+function upgCost(u){return Math.ceil(u.baseCost*Math.pow(1.15,own(u.id)))}
+
+// Meisterungsbonus für ein Upgrade: Summe aller freigeschalteten Stufen
+function masteryBonus(id){
+  let bonus=0;
+  for(const mt of MASTERY_TIERS){
+    const key=id+'_m'+mt.count;
+    if(S.masteryUnlocked[key]) bonus+=mt.bonus;
+  }
+  return bonus; // z.B. 0.1 = +10%
+}
+
+function calcBps(){
+  const tier=BALL_TIERS[S.ballTier];
+  return UPGRADES.filter(u=>!u.type).reduce((s,u)=>{
+    const base=(u.baseBps||0)*own(u.id);
+    const mult=1+masteryBonus(u.id);
+    return s+base*mult;
+  },0)*tier.mult;
+}
+function calcClickPower(){
+  const tier=BALL_TIERS[S.ballTier];
+  const base=1+UPGRADES.filter(u=>u.type==='click').reduce((s,u)=>s+(u.clickBoost||0)*own(u.id),0);
+  return Math.ceil((base+S.bps*.01)*tier.clickMult);
+}
+
+// ════════════════════════════════════════════════════════
+// MASTERY CHECK – läuft nach jedem Kauf
+// ════════════════════════════════════════════════════════
+function checkMasteries(){
+  let changed=false;
+  for(const u of UPGRADES){
+    if(u.type) continue; // Klick-Upgrades haben keine BPS-Meisterung
+    for(const mt of MASTERY_TIERS){
+      const key=u.id+'_m'+mt.count;
+      if(!S.masteryUnlocked[key] && own(u.id)>=mt.count){
+        S.masteryUnlocked[key]=true;
+        S.masteries++;
+        S.bps=calcBps();
+        S.clickPower=calcClickPower();
+        toast('⭐ Meisterung: '+u.name+' '+mt.label+' – '+mt.desc,'master');
+        changed=true;
+      }
+    }
+  }
+  if(changed) renderUpgrades();
+}
+
+// ════════════════════════════════════════════════════════
+// AUDIO
+// ════════════════════════════════════════════════════════
+let audioCtx=null;
+function ensureAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)()}
+function playClick(){try{ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=600+Math.random()*200;o.frequency.exponentialRampToValueAtTime(280,audioCtx.currentTime+.09);g.gain.value=.13;g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.11);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.11)}catch(e){}}
+function playBuy(){try{ensureAudio();[0,.06,.12].forEach((t,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.value=[420,520,660][i];g.gain.setValueAtTime(.11,audioCtx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+t+.2);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+.22)})}catch(e){}}
+function playMastery(){try{ensureAudio();[0,.06,.12,.18,.24].forEach((t,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=[500,650,800,1000,1300][i];g.gain.setValueAtTime(.13,audioCtx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+t+.28);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+.3)})}catch(e){}}
+function playEvolve(){try{ensureAudio();[0,.07,.14,.21,.28].forEach((t,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=[400,550,700,900,1100][i];g.gain.setValueAtTime(.15,audioCtx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+t+.3);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+.35)})}catch(e){}}
+function playSpark(){try{ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=900;o.frequency.exponentialRampToValueAtTime(1800,audioCtx.currentTime+.3);g.gain.value=.18;g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.4);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.4)}catch(e){}}
+
+// ════════════════════════════════════════════════════════
+// TOAST & FLOAT
+// ════════════════════════════════════════════════════════
+function toast(msg,cls=''){const el=document.createElement('div');el.className='toast '+cls;el.textContent=msg;document.getElementById('toastWrap').appendChild(el);setTimeout(()=>el.remove(),3200)}
+function floatAt(x,y,val){const el=document.createElement('div');el.className='float-num';el.textContent='+'+fmt(val);el.style.left=(x-16)+'px';el.style.top=(y-6)+'px';document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove())}
+
+// ════════════════════════════════════════════════════════
+// BALL EVOLUTION POPUP
+// ════════════════════════════════════════════════════════
+function showBallUpgrade(oldTier,newTier){
+  playEvolve();
+  const o=BALL_TIERS[oldTier],t=BALL_TIERS[newTier];
+  const overlay=document.createElement('div');overlay.className='overlay';
+  overlay.innerHTML=`<div class="popup-card">
+    <h3>🎉 Ball entwickelt sich!</h3>
+    <div class="ball-compare">
+      <div><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${o.svg}</svg><div style="font-size:.7rem;color:#7a90b0;margin-top:6px">${o.name}</div></div>
+      <div class="arrow">→</div>
+      <div><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${t.svg}</svg><div style="font-size:.7rem;color:#50ffa0;margin-top:6px;font-weight:800">${t.name}</div></div>
+    </div>
+    <p class="popup-desc">${t.desc}</p>
+    <button class="ok-btn" id="closeEvolve">Weiter!</button>
+  </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('closeEvolve').addEventListener('click',()=>overlay.remove());
+}
+
+// ════════════════════════════════════════════════════════
+// BALL DISPLAY
+// ════════════════════════════════════════════════════════
+function updateBallDisplay(){
+  const tier=BALL_TIERS[S.ballTier];
+  document.getElementById('orbSvg').innerHTML=tier.svg;
+  document.getElementById('ballName').textContent=tier.name;
+}
+function checkBallEvolution(){
+  for(let i=BALL_TIERS.length-1;i>S.ballTier;i--){
+    if(S.total>=BALL_TIERS[i].at){
+      const old=S.ballTier;S.ballTier=i;
+      S.bps=calcBps();S.clickPower=calcClickPower();
+      updateBallDisplay();showBallUpgrade(old,i);
+      toast('🎉 '+BALL_TIERS[i].name+' freigeschaltet!','ball-up');break;
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// CLICK
+// ════════════════════════════════════════════════════════
+document.getElementById('orbBtn').addEventListener('click',e=>{
+  S.balls+=S.clickPower;S.total+=S.clickPower;S.clicks++;
+  playClick();floatAt(e.clientX,e.clientY,S.clickPower);
+  checkBallEvolution();checkAchievements();refreshUI();
+});
+
+// ════════════════════════════════════════════════════════
+// BUY UPGRADE
+// ════════════════════════════════════════════════════════
+function buyUpgrade(id){
+  const u=UPGRADES.find(x=>x.id===id);if(!u)return;
+  const cost=upgCost(u);
+  if(S.balls<cost){toast('Nicht genug Orbs! 🚫');return;}
+  S.balls-=cost;S.upgrades[id]=own(id)+1;
+  S.bps=calcBps();S.clickPower=calcClickPower();
+  playBuy();
+  checkMasteries();
+  checkAchievements();
+  renderUpgrades();refreshUI();
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER UPGRADES
+// ════════════════════════════════════════════════════════
+function renderUpgrades(){
+  const root=document.getElementById('upgradeList');root.innerHTML='';
+  UPGRADES.forEach(u=>{
+    const cost=upgCost(u);const canAfford=S.balls>=cost;const count=own(u.id);
+    const card=document.createElement('div');card.className='upg-card';
+
+    // ── main buy row
+    const mainRow=document.createElement('div');
+    mainRow.className='upg-main'+(canAfford?'':' cant-afford');
+    mainRow.setAttribute('role','button');mainRow.setAttribute('tabindex','0');
+    mainRow.setAttribute('aria-label',u.name+' kaufen für '+fmt(cost));
+    const descText=u.type==='click'?'+'+u.clickBoost+' Klickkraft':'+'+u.baseBps+' Orbs/s';
+    mainRow.innerHTML=`<div class="uicon">${u.icon}</div>
+      <div class="uinfo"><div class="uname">${u.name}</div><div class="udesc">${descText} · ${u.desc}</div></div>
+      <div class="uright"><div class="ucost${canAfford?' ok':''}" id="cost_${u.id}">⚪ ${fmt(cost)}</div><div class="ucount">×${count}</div></div>`;
+    mainRow.addEventListener('click',()=>buyUpgrade(u.id));
+    mainRow.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')buyUpgrade(u.id)});
+    card.appendChild(mainRow);
+
+    // ── mastery row (nur für BPS-Upgrades)
+    if(!u.type){
+      const mRow=document.createElement('div');mRow.className='mastery-row';
+      // tier badges
+      const tiersDiv=document.createElement('div');tiersDiv.className='mastery-tiers';
+      let nextMt=null;
+      for(const mt of MASTERY_TIERS){
+        const key=u.id+'_m'+mt.count;const unlocked=S.masteryUnlocked[key];
+        const badge=document.createElement('div');
+        const isNextLocked=!unlocked&&!nextMt;
+        if(isNextLocked) nextMt=mt;
+        badge.className='mt'+(unlocked?' active':isNextLocked?' locked-next':'');
+        badge.title=mt.desc+(unlocked?' ✓ Aktiv':' – braucht '+mt.count+'×');
+        badge.innerHTML=(unlocked?'⭐ ':'')+mt.label;
+        tiersDiv.appendChild(badge);
+      }
+      mRow.appendChild(tiersDiv);
+
+      // progress to next mastery
+      if(nextMt){
+        const pDiv=document.createElement('div');pDiv.className='mastery-progress';
+        const pct=Math.min(100,(count/nextMt.count)*100);
+        pDiv.innerHTML=`<span>${count}/${nextMt.count}</span><div class="mastery-bar"><span style="width:${pct}%"></span></div><span>${nextMt.desc}</span>`;
+        mRow.appendChild(pDiv);
+      } else if(count>=10){
+        const done=document.createElement('div');done.style.cssText='font-size:.68rem;color:#ffd166;font-weight:800';done.textContent='⭐ Alle Meisterungsstufen freigeschaltet!';
+        mRow.appendChild(done);
+      }
+      card.appendChild(mRow);
+    }
+
+    root.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER ACHIEVEMENTS
+// ════════════════════════════════════════════════════════
+function renderAchievements(){
+  const root=document.getElementById('achievementList');root.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const on=S.ach.has(a.id);
+    const el=document.createElement('div');el.className='ach '+(on?'unlocked':'locked');
+    el.innerHTML=`<div class="aicon">${on?a.icon:'🔒'}</div><div><div class="aname">${on?a.name:'???'}</div><div class="adesc">${on?a.desc:'Noch nicht freigeschaltet'}</div></div>`;
+    root.appendChild(el);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// CHECK ACHIEVEMENTS
+// ════════════════════════════════════════════════════════
+function checkAchievements(){
+  let changed=false;
+  ACHIEVEMENTS.forEach(a=>{if(!S.ach.has(a.id)&&a.check()){S.ach.add(a.id);toast(a.icon+' '+a.name,'gold');changed=true}});
+  if(changed)renderAchievements();
+}
+
+// ════════════════════════════════════════════════════════
+// REFRESH UI
+// ════════════════════════════════════════════════════════
+function refreshUI(){
+  document.getElementById('ballsVal').textContent=fmt(S.balls);
+  document.getElementById('totalVal').textContent=fmt(S.total);
+  document.getElementById('bpsTop').textContent=fmt(S.bps);
+  document.getElementById('bpsMain').textContent=fmt(S.bps);
+  document.getElementById('clickPwr').textContent='+'+fmt(S.clickPower)+' pro Klick';
+  const next=MILESTONES.find(m=>m>S.total)||MILESTONES.at(-1)*10;
+  const prev=[0,...MILESTONES].filter(m=>m<=S.total).at(-1)||0;
+  const pct=next===prev?100:Math.min(100,((S.total-prev)/(next-prev))*100);
+  document.getElementById('goalVal').textContent=fmt(next);
+  document.getElementById('goalFill').style.width=pct+'%';
+  const nextTier=BALL_TIERS[S.ballTier+1];
+  document.getElementById('goalLbl').textContent=nextTier?'Ball bei '+fmt(nextTier.at)+':':'Ziel:';
+}
+
+// ════════════════════════════════════════════════════════
+// SPARK ORB
+// ════════════════════════════════════════════════════════
+let sparkEl=null;
+function maybeSpawnSpark(now){
+  if(sparkEl)return;
+  if(now-S.lastSpark<22000+Math.random()*28000)return;
+  S.lastSpark=now;
+  sparkEl=document.createElement('div');sparkEl.className='spark';sparkEl.textContent='💫';
+  sparkEl.style.left=(80+Math.random()*(window.innerWidth-200))+'px';
+  sparkEl.style.top=(80+Math.random()*(window.innerHeight-200))+'px';
+  document.body.appendChild(sparkEl);
+  const timer=setTimeout(()=>{sparkEl&&sparkEl.remove();sparkEl=null},8000);
+  sparkEl.addEventListener('click',()=>{
+    clearTimeout(timer);
+    const bonus=Math.max(50,Math.ceil(S.bps*30+S.clickPower*50));
+    S.balls+=bonus;S.total+=bonus;S.sparkCaught++;
+    playSpark();const r=sparkEl.getBoundingClientRect();floatAt(r.left+12,r.top,bonus);
+    toast('💫 Funken-Orb! +'+fmt(bonus)+' Orbs!','gold');
+    sparkEl.remove();sparkEl=null;
+    checkBallEvolution();checkAchievements();refreshUI();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// GAME LOOP
+// ════════════════════════════════════════════════════════
+let lastFrame=performance.now();
+function loop(now){
+  const dt=(now-lastFrame)/1000;lastFrame=now;
+  if(S.bps>0){
+    S.balls+=S.bps*dt;S.total+=S.bps*dt;
+    document.getElementById('ballsVal').textContent=fmt(S.balls);
+    document.getElementById('totalVal').textContent=fmt(S.total);
+  }
+  maybeSpawnSpark(now);checkBallEvolution();checkAchievements();
+  if(Math.floor(now/150)%3===0)renderUpgrades();
+  requestAnimationFrame(loop);
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+S.bps=calcBps();S.clickPower=calcClickPower();
+renderUpgrades();renderAchievements();refreshUI();updateBallDisplay();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
